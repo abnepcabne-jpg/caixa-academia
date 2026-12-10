@@ -409,7 +409,14 @@
       .table{background:#fff;border-color:#ccc}
       .table th{background:#f3f4f6;color:#000}
     }
-  </style>
+  
+:root{--bg:#f5f7f6;--panel:#fff;--panel2:#f8faf9;--card:#fff;--text:#253b32;--muted:#63766c;--line:#dce5df;--brand:#28756a;--brand2:#28756a;--shadow:0 4px 18px #21382b06;--radius:10px;--radius2:14px}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif}.sidebar{background:#fff;width:235px}.main{min-width:0;padding:28px}.card,.modalCard,.loginCard,.toast,.miniCard{background:#fff;border-color:var(--line)}.nav button{color:#576d60}.nav button.active{background:#e9f3ed;border-color:#dcebe1;color:#20634f}.logo,.fabMain{background:#28756a;color:#fff}.pill,.badge{color:#506858;background:#edf3ef;border-color:var(--line)}.topbar{gap:18px;margin-bottom:24px}.topbar h2{font-size:24px}.card{padding:22px}.kpi h3,label,.table th{color:#62766a}.kpi .val,.kpi.good .val,.kpi.blue .val,.kpi.warn .val,.kpi.bad .val{font-size:28px;color:#294f3e}.btn{border-radius:8px;font-weight:600;background:#f7faf8;border-color:#dbe5de}.btn.blue,.btn.primary{background:#28756a;border-color:#28756a;color:white}.btn.warn{background:#fcf5e8;color:#896420;border-color:#eee2c7}.btn.danger{background:#fcf0ee;color:#a4483b;border-color:#f1d9d3}input,select,textarea{background:#fff;border-color:#d3dfd6;border-radius:8px;color:#263c30}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #28756a;outline-offset:2px}.tag{color:#476052;background:#eef3ef}.tag.good{color:#286240;background:#e9f5ed}.tag.bad{color:#a1473d;background:#fbeeea}.tag.warn{color:#86601e;background:#fbf4e5}.table td{border-color:#e8eee9;padding:14px 10px}.table th{background:#f6f9f7}.table tr:hover td{background:#fafcfb}.chartBox{background:#fafcfb;border-color:#e4eae6}.bottomNav{background:#fff;border-color:var(--line)}.bottomNav button{color:#536c5d}.bottomNav button.active{background:#e9f3ed;color:#236451}.fabAction{background:white;color:#294d3b}.progressFill{background:#28756a}.reportPrint{background:white;color:#253b32}.upgrade-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.upgrade-intro h2{margin:0;font-size:27px}.upgrade-intro p{color:var(--muted)}.upgrade-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.upgrade-scroll{overflow-x:auto}.upgrade-summary{padding:14px;background:#eef5f0;border-radius:9px;margin:12px 0}.upgrade-mobile-nav{display:none}.modalCard{max-height:90vh;overflow:auto}.upgrade-help{color:#687c6e;font-size:13px}.table .right .btn{margin:3px}.toast{color:#253b32}.switch{background:#f4f8f5}
+@media(max-width:900px){.main{padding:16px}.upgrade-mobile-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.card{padding:16px}.upgrade-intro{flex-wrap:wrap}.topbar .left{flex-wrap:wrap}.field{min-width:140px!important}.row{align-items:stretch}.table{min-width:640px}.bottomNav{overflow-x:auto}.upgrade-intro h2{font-size:23px}}
+@media print{.upgrade-mobile-nav,.upgrade-tools,.fabWrap,.upgrade-intro{display:none!important}.card{box-shadow:none}.main{padding:0}.table{min-width:0}}
+.table{background:#fff}.bottomNav button span{color:inherit}.loginCard{padding:28px}.table td .muted{max-width:320px;overflow-wrap:anywhere}.sidebar{overflow-y:auto}.sidebar .foot{position:static;margin-top:36px}.btn:disabled{opacity:.5;cursor:not-allowed}
+
+</style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -491,7 +498,7 @@
       <button data-tab="mov">💼 Movimentações</button>
       <button data-tab="members">👥 Alunos <span id="lateBadge" class="badge hide">0 atrasados</span></button>
       <button data-tab="reports">🧾 Relatórios</button>
-      <button data-tab="users" id="navUsers">👤 Usuários</button>
+      <button data-tab="plans">◈ Planos</button><button data-tab="charges">◷ Cobranças</button><button data-tab="users" id="navUsers">👤 Usuários</button>
       <button data-tab="settings" id="navSettings">⚙️ Configurações</button>
     </div>
 
@@ -517,7 +524,7 @@
     </div>
 
     <!-- DASHBOARD -->
-    <section id="tab-dashboard">
+    <div class="upgrade-mobile-nav"><button class="btn" onclick="setTab('plans')">Planos</button><button class="btn" onclick="setTab('charges')">Cobranças</button><button class="btn" onclick="setTab('reports')">Relatórios</button></div><section id="tab-dashboard"><div class="upgrade-intro"><div><h2>Tudo pronto para hoje.</h2><p id="upgradeMemberCount">Sua academia, organizada.</p></div><div class="row"><button class="btn blue" onclick="setTab('members')">Receber mensalidade</button><button class="btn" onclick="setTab('charges')">Ver cobranças</button></div></div>
       <div class="grid">
         <div class="card" style="grid-column:span 3">
           <div class="kpi blue">
@@ -578,19 +585,19 @@
           <div class="hr"></div>
           <div class="quickStats" style="grid-template-columns:1fr 1fr">
             <div class="miniCard"><div class="lbl">Ticket médio</div><div class="big" id="execTicket">R$ 0,00</div><div class="subline">por entrada</div></div>
-            <div class="miniCard"><div class="lbl">Novos alunos</div><div class="big" id="execNewMembers">0</div><div class="subline">cadastros do mês*</div></div>
+            <div class="miniCard"><div class="lbl">Alunos ativos</div><div class="big" id="execNewMembers">0</div><div class="subline">cadastros ativos</div></div>
           </div>
-          <div class="muted" style="margin-top:8px">*Estimativa com os alunos ativos cadastrados.</div>
+          <div class="muted" style="margin-top:8px">Total de matrículas não canceladas.</div>
         </div>
 
         <div class="card" style="grid-column:span 4">
           <div style="font-weight:900">Fluxo projetado</div>
           <div class="muted">Previsão baseada na média dos últimos meses</div>
           <div class="hr"></div>
-          <table class="table">
+          <div class="upgrade-scroll"><table class="table">
             <thead><tr><th>Mês</th><th class="right">Previsto</th></tr></thead>
             <tbody id="forecastBody"></tbody>
-          </table>
+          </table></div>
         </div>
 
         <div class="card" style="grid-column:span 8">
@@ -680,7 +687,7 @@
           <div class="muted">Entradas e saídas recentes</div>
           <div class="hr"></div>
           <div style="max-height:360px; overflow:auto">
-            <table class="table">
+            <div class="upgrade-scroll"><table class="table">
               <thead>
                 <tr>
                   <th>Data</th>
@@ -770,6 +777,10 @@
             </div>
           </div>
 
+          <div class="row hide" id="paymentRenewalFields" style="margin-top:10px">
+            <div class="field"><label for="movRenewal">Este pagamento de mensalidade é:</label><select id="movRenewal"><option value="">Selecione antes de salvar</option><option value="full">Integral — atualizar vencimento</option><option value="partial">Parcial ou acerto — manter vencimento</option></select></div>
+            <div class="field"><label for="movNextDue">Próximo vencimento</label><input id="movNextDue" type="date" disabled/><div class="muted">Confira a data. O sistema não compara o valor com o preço do plano.</div></div>
+          </div>
           <div class="row" style="margin-top:10px">
             <div class="field" style="min-width:280px">
               <label>Observação (opcional)</label>
@@ -826,7 +837,7 @@
           <div class="hr"></div>
 
           <div style="overflow:auto">
-            <table class="table">
+            <div class="upgrade-scroll"><table class="table">
               <thead>
                 <tr>
                   <th>Data</th>
@@ -875,16 +886,6 @@
               <input id="mSearch" placeholder="nome, telefone, plano..."/>
             </div>
 
-            <div class="field" style="min-width:240px">
-              <label>Chave PIX (para cobrança)</label>
-              <input id="setPixKey" placeholder="Ex: 79999991111 ou email@pix.com"/>
-            </div>
-            <div class="field" style="min-width:320px">
-              <label>Mensagem WhatsApp (cobrança)</label>
-              <textarea id="setWaTpl" placeholder="Mensagem de cobrança automática. Use {nome}, {vencimento}, {pix} e {academia}."></textarea>
-              <div class="muted">Use Enter para quebrar linhas. Variáveis: {nome}, {vencimento}, {pix}, {academia}</div>
-            </div>
-
             <div class="field" style="min-width:200px">
               <label>Status</label>
               <select id="mStatus">
@@ -910,7 +911,7 @@
           <div class="hr"></div>
 
           <div style="overflow:auto">
-            <table class="table">
+            <div class="upgrade-scroll"><table class="table">
               <thead>
                 <tr>
                   <th>Aluno</th>
@@ -943,7 +944,7 @@
           <div class="hr"></div>
 
           <div style="overflow:auto">
-            <table class="table">
+            <div class="upgrade-scroll"><table class="table">
               <thead>
                 <tr>
                   <th>Data</th>
@@ -999,7 +1000,7 @@
               </select>
             </div>
             <button class="btn blue" id="btnBuildReport" style="align-self:flex-end">Gerar</button>
-            <button class="btn" id="btnPrint" style="align-self:flex-end">Imprimir</button>
+            <button class="btn" id="reportCSV">Exportar período (CSV)</button><button class="btn" id="btnPrint" style="align-self:flex-end">Imprimir</button>
           </div>
 
           <div class="hr"></div>
@@ -1041,7 +1042,7 @@
               <div class="sectionTitle">Agrupamento principal</div>
               <div class="sectionDesc">Resumo do filtro atual</div>
               <div style="overflow:auto; margin-top:10px">
-                <table class="table">
+                <div class="upgrade-scroll"><table class="table">
                   <thead>
                     <tr>
                       <th>Grupo</th>
@@ -1059,7 +1060,7 @@
               <div class="sectionTitle">Entradas por método</div>
               <div class="sectionDesc">Quanto entrou em espécie, PIX, cartão e transferência</div>
               <div style="overflow:auto; margin-top:10px">
-                <table class="table">
+                <div class="upgrade-scroll"><table class="table">
                   <thead>
                     <tr>
                       <th>Método</th>
@@ -1076,7 +1077,7 @@
               <div class="sectionTitle">Saídas por método</div>
               <div class="sectionDesc">Quanto saiu em espécie, PIX, cartão e transferência</div>
               <div style="overflow:auto; margin-top:10px">
-                <table class="table">
+                <div class="upgrade-scroll"><table class="table">
                   <thead>
                     <tr>
                       <th>Método</th>
@@ -1093,7 +1094,7 @@
               <div class="sectionTitle">O que foi pago em cada método</div>
               <div class="sectionDesc">Cruza categoria + método para mostrar a composição das entradas</div>
               <div style="overflow:auto; margin-top:10px">
-                <table class="table">
+                <div class="upgrade-scroll"><table class="table">
                   <thead>
                     <tr>
                       <th>Categoria</th>
@@ -1111,7 +1112,7 @@
               <div class="sectionTitle">Entradas por categoria</div>
               <div class="sectionDesc">Mensalidade, diária, produto, personal e outros</div>
               <div style="overflow:auto; margin-top:10px">
-                <table class="table">
+                <div class="upgrade-scroll"><table class="table">
                   <thead>
                     <tr>
                       <th>Categoria</th>
@@ -1128,7 +1129,7 @@
               <div class="sectionTitle">Saídas por categoria</div>
               <div class="sectionDesc">Despesas do período: aluguel, salários, fornecedor, etc.</div>
               <div style="overflow:auto; margin-top:10px">
-                <table class="table">
+                <div class="upgrade-scroll"><table class="table">
                   <thead>
                     <tr>
                       <th>Categoria</th>
@@ -1152,6 +1153,8 @@
     </section>
 
     <!-- USUÁRIOS (ADMIN) -->
+<section id="tab-plans" class="hide"><div class="card"><h3>Planos da academia</h3><p class="upgrade-help">Preços e duração compartilhados entre os atendentes. O nome vincula o plano ao cadastro do aluno; ao editar, ele é preservado.</p><p id="planWarning" role="status"></p><form id="planForm"><input type="hidden" id="planId"><div class="row"><div class="field"><label for="planName">Nome</label><input id="planName" required placeholder="Mensal"></div><div class="field"><label for="planAmount">Valor total (R$)</label><input id="planAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="planMonths">Duração em meses</label><input id="planMonths" type="number" min="1" max="36" value="1" required></div><label><input id="planActive" type="checkbox" checked style="width:auto"> Ativo</label><button id="planSave" class="btn blue">Salvar plano</button><button id="planReset" class="btn" type="button">Novo / limpar</button></div></form><div class="upgrade-scroll"><table class="table"><thead><tr><th>Plano</th><th>Valor total</th><th>Duração</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="planRows"></tbody></table></div></section>
+<section id="tab-charges" class="hide"><div class="card"><h3>Cobranças e próximos vencimentos</h3><div class="upgrade-tools"><input id="chargeSearch" aria-label="Buscar aluno nas cobranças" placeholder="Buscar aluno" style="max-width:300px"><select id="chargeRange" aria-label="Período das cobranças" style="max-width:240px"><option value="late">Em atraso</option><option value="soon">Hoje e próximos 7 dias</option></select><button class="btn" id="chargeCSV">Exportar lista</button></div><p id="chargeCount" class="upgrade-help"></p><div class="upgrade-scroll"><table class="table"><thead><tr><th>Aluno</th><th>Vencimento</th><th>Plano</th><th>Valor de referência</th><th>Ações</th></tr></thead><tbody id="chargeRows"></tbody></table></div><p class="upgrade-help">WhatsApp abre a mensagem para você conferir e enviar. O recebimento só é registrado ao salvar.</p></div></section>
     <section id="tab-users" class="hide">
       <div class="grid">
         <div class="card" style="grid-column:span 12">
@@ -1159,7 +1162,7 @@
           <div class="muted">Apenas admin vê esta aba. Aqui você ativa/desativa e define Admin/Funcionário.</div>
           <div class="hr"></div>
           <div style="overflow:auto">
-            <table class="table">
+            <div class="upgrade-scroll"><table class="table">
               <thead>
                 <tr>
                   <th>Nome</th>
@@ -1214,7 +1217,17 @@
           </div>
 
           <div class="row" style="margin-top:10px">
-            <button class="btn blue" id="btnSaveSettings">Salvar</button>
+                        <div class="field" style="min-width:240px">
+              <label>Chave PIX (para cobrança)</label>
+              <input id="setPixKey" placeholder="Ex: 79999991111 ou email@pix.com"/>
+            </div>
+            <div class="field" style="min-width:320px">
+              <label>Mensagem WhatsApp (cobrança)</label>
+              <textarea id="setWaTpl" placeholder="Mensagem de cobrança automática. Use {nome}, {vencimento}, {pix} e {academia}."></textarea>
+              <div class="muted">Use Enter para quebrar linhas. Variáveis: {nome}, {vencimento}, {pix}, {academia}</div>
+            </div>
+
+<button class="btn blue" id="btnSaveSettings">Salvar</button>
           </div>
 
           <div class="hr"></div>
@@ -1260,6 +1273,7 @@
 
 </section>
 
+<div id="paymentPendingPanel" class="hide" role="status" style="position:fixed;bottom:80px;right:16px;left:16px;z-index:9998;padding:14px;background:#182338;border:1px solid #f59e0b;border-radius:12px;color:white"><span>Há um envio sem confirmação. Verifique antes de registrar outro.</span> <button class="btn warn" id="btnRetryPayment">Verificar envio pendente</button></div>
 <div class="toast" id="toast"></div>
 
 <div class="modal" id="memberModal">
@@ -1286,7 +1300,7 @@
     <div class="row" style="margin-top:10px">
       <div class="field">
         <label>Plano</label>
-        <input id="memberPlan" placeholder="Mensal"/>
+        <datalist id="planOptions"></datalist><input list="planOptions" id="memberPlan" placeholder="Mensal"/>
       </div>
       <div class="field">
         <label>Vencimento</label>
@@ -1640,15 +1654,17 @@ async function loadAllSnapshot(){
   if(currentUserId() !== userId) return;
   const c=cashRows[0];
   DB.cash=c?{isOpen:!!c.is_open,openedAt:c.opened_at,closedAt:c.closed_at,openedBy:c.opened_by,closedBy:c.closed_by}:{isOpen:false,openedAt:null,closedAt:null,openedBy:null,closedBy:null};
-  DB.members=members.map(m=>({id:m.id,name:m.name,phone:m.phone||"",plan:m.plan||"Mensal",due:m.due,notes:m.notes||"",status:m.status||"active"})).sort((a,b)=>a.name.localeCompare(b.name));
+  DB.members=members.map(m=>({id:m.id,name:m.name,phone:m.phone||"",plan:m.plan||"Mensal",due:m.due,notes:m.notes||"",status:m.status||"active"})).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base",numeric:true}));
   DB.moves=moves.map(m=>({id:m.id,type:m.type,cat:m.cat,amount:Number(m.amount),date:m.date,pay:m.pay,memberId:m.member_id,desc:m.description,note:m.note||"",staff:m.staff_name||"—",staffUserId:m.staff_user_id||null,createdAt:m.created_at||null})).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||"")||String(a.id).localeCompare(String(b.id)));
   DB.users=users.map(u=>({...u,email:"—"}));
+  await loadPlans();
   renderAll();
 }
 function renderAuth(logged){
   loginView.classList.toggle("hide", !!logged);
   appView.classList.toggle("hide", !logged);
   if(logged) renderAll();
+  else document.getElementById("paymentPendingPanel").classList.add("hide");
 }
 
 document.getElementById("btnShowSignup").addEventListener("click", ()=> document.getElementById("signupBox").classList.toggle("hide"));
@@ -1690,14 +1706,14 @@ document.getElementById("btnLogout").addEventListener("click", async ()=>{
   renderAuth(false);
 });
 
-const tabs = ["dashboard","mov","members","reports","users","settings"];
+const tabs = ["dashboard","mov","members","reports","users","settings","plans","charges"];
 document.querySelectorAll(".nav button").forEach(btn=> btn.addEventListener("click", ()=> setTab(btn.dataset.tab)));
 document.querySelectorAll(".bottomNav button").forEach(btn=> btn.addEventListener("click", ()=> setTab(btn.dataset.tab)));
 function setTab(tab){
   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
   document.querySelectorAll(".bottomNav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
   tabs.forEach(t=> document.getElementById("tab-"+t)?.classList.toggle("hide", t!==tab));
-  const titles = { dashboard:"Dashboard", mov:"Movimentações", members:"Alunos", reports:"Relatórios", users:"Usuários", settings:"Configurações" };
+  const titles = { dashboard:"Visão geral", plans:"Planos", charges:"Cobranças", mov:"Movimentações", members:"Alunos", reports:"Relatórios", users:"Usuários", settings:"Configurações" };
   document.getElementById("pageTitle").textContent = titles[tab] || "—";
   renderAll();
   if(tab === "users") renderUsers();
@@ -1770,95 +1786,131 @@ function nextMonthlyDue(date){
   return [base.getFullYear(), String(base.getMonth()+1).padStart(2,"0"), String(base.getDate()).padStart(2,"0")].join("-");
 }
 
-let savingMovement = false;
-document.getElementById("btnAddMov").addEventListener("click", async ()=>{
-  if(savingMovement) return;
-  const button = document.getElementById("btnAddMov");
-  let paymentSaved = false;
-  let renewalError = null;
-  let resultTitle = "Salvo";
-  let resultMessage = "Movimentação registrada.";
+
+function isMonthlyMovement(move){ return move.type==='income' && String(move.cat||'').trim().toLowerCase().includes('mensal'); }
+function movementSnapshot(move){return {id:move.id,type:move.type,cat:move.cat,amount:move.amount,date:move.date,pay:move.pay,memberId:move.memberId||null,desc:move.desc,note:move.note||''};}
+function suggestedPaymentDue(paymentDate,previousDue){
+  if(!parseISO(paymentDate)) return '';
+  const base=parseISO(previousDue) && previousDue>paymentDate?previousDue:paymentDate;
+  return nextMonthlyDue(base);
+}
+function syncPaymentRenewal(reset=false){
+  const monthly=isMonthlyMovement({type:document.getElementById('movType').value,cat:document.getElementById('movCat').value});
+  const choice=document.getElementById('movRenewal'),field=document.getElementById('movNextDue');
+  const member=DB.members.find(m=>m.id===document.getElementById('movMember').value);
+  document.getElementById('paymentRenewalFields').classList.toggle('hide',!monthly);
+  if(reset){choice.value=member?.status==='canceled'?'partial':'';field.value=suggestedPaymentDue(document.getElementById('movDate').value,member?.due);}
+  field.disabled=!monthly||choice.value!=='full';
+}
+for(const id of ['movType','movCat','movMember','movDate'])document.getElementById(id).addEventListener('change',()=>syncPaymentRenewal(true));
+document.getElementById('movRenewal').addEventListener('change',()=>syncPaymentRenewal(false));
+function paymentStorageKey(){if(!currentUserId())throw Error('Entre na sua conta.');return 'academia_payment_pending_v1_'+currentUserId();}
+function readPaymentPending(){const text=localStorage.getItem(paymentStorageKey());if(!text)return null;const pending=JSON.parse(text);if(!pending.id||!pending.action||!pending.payload)throw Error('Registro de envio pendente inválido. Preserve os dados deste navegador e solicite suporte.');return pending;}
+function renderPaymentPending(){
+  const panel=document.getElementById('paymentPendingPanel');
+  try{panel.classList.toggle('hide',!DB.profile||!readPaymentPending());}catch(_){panel.classList.remove('hide');}
+}
+let paymentOperationBusy=false;
+async function sendPaymentOperation(action,payload){
+  if(paymentOperationBusy)throw Error('Aguarde a confirmação da operação em andamento.');
+  paymentOperationBusy=true;
   try{
-    if(!DB.cash.isOpen) return toast("Caixa fechado", "Abra o caixa para registrar movimentações.");
-    const type = document.getElementById("movType").value;
-    const cat = document.getElementById("movCat").value;
-    const amount = parseMoneyInput(document.getElementById("movAmount").value);
-    const date = document.getElementById("movDate").value;
-    const pay = document.getElementById("movPay").value;
-    const memberId = document.getElementById("movMember").value || null;
-    const desc = document.getElementById("movDesc").value.trim();
-    const note = document.getElementById("movNote").value.trim();
-    if(!parseISO(date)) return toast("Erro", "Selecione uma data válida.");
-    if(!Number.isFinite(amount) || amount <= 0) return toast("Erro", "Informe um valor válido.");
-    if(!desc) return toast("Erro", "Informe a descrição.");
-    const isMonthly = type === "income" && (cat || "").trim().toLowerCase().includes("mensal");
-    const member = DB.members.find(x=>x.id===memberId);
-    if(isMonthly && !member) return toast("Selecione o aluno", "A mensalidade precisa estar vinculada a um aluno cadastrado para atualizar o vencimento.");
-    const renew = isMonthly && (member.status || "active") !== "canceled";
-    const newDue = renew ? nextMonthlyDue(date) : null;
-    savingMovement = true;
-    button.disabled = true;
-    const ins = { type, cat, amount, date, pay, member_id: memberId, description: desc, note, staff_name: currentUserName(), staff_user_id: currentUserId() };
-    const { error } = await sb.from("moves").insert(ins);
-    if(error) throw error;
-    paymentSaved = true;
-    // Limpar assim que o lançamento for salvo, mesmo se a renovação falhar.
-    document.getElementById("movAmount").value = "";
-    document.getElementById("movDesc").value = "";
-    document.getElementById("movNote").value = "";
-    if(renew){
-      try{
-        const { data: updated, error: updateError } = await sb.from("members")
-          .update({ due: newDue }).eq("id", memberId).select("id, due").single();
-        if(updateError) throw updateError;
-        if(!updated || updated.id !== memberId || updated.due !== newDue)
-          throw new Error("O banco não confirmou a atualização do vencimento. Verifique as permissões do cadastro de alunos.");
-        member.due = updated.due;
-        resultTitle = "Mensalidade atualizada";
-        resultMessage = "Novo vencimento: " + fmtDateBR(newDue);
-        if(newDue < isoToday()) resultMessage += ". O vencimento ainda está no passado: confira o período pago no cadastro do aluno.";
-      }catch(e){ renewalError = e; }
-    }else if(isMonthly){
-      resultTitle = "Aviso";
-      resultMessage = "Matrícula cancelada: pagamento registrado, mas o vencimento não foi renovado.";
+    const key=paymentStorageKey();let pending=readPaymentPending();
+    if(pending && (pending.action!==action||JSON.stringify(pending.payload)!==JSON.stringify(payload)))throw Error('Há outro envio sem confirmação. Clique em Verificar envio pendente.');
+    if(!pending){pending={id:crypto.randomUUID(),action,payload};localStorage.setItem(key,JSON.stringify(pending));}
+    renderPaymentPending();
+    const {data,error}=await sb.rpc('academia_payment_command',{p_action:pending.action,p_payload:pending.payload,p_request_id:pending.id});
+    if(error){
+      // Erros SQL confirmam rollback; falhas de transporte mantêm a chave para repetir com segurança.
+      if(error.code && (/^(P0001|22|23|42|57)/.test(error.code)||error.code==='PGRST202')){localStorage.removeItem(key);renderPaymentPending();}
+      if(error.code==='PGRST202')throw Error('Instale primeiro o SQL correcao-pagamentos-20261030.sql no Supabase. Nenhum lançamento foi enviado pela função ausente.');
+      throw Error((error.message||'Falha de conexão.')+' Se o envio continuar pendente, use Verificar envio pendente; não faça outro lançamento.');
     }
+    if(!data?.id)throw Error('O banco não retornou confirmação. Use Verificar envio pendente.');
+    localStorage.removeItem(key);renderPaymentPending();return data;
+  }finally{paymentOperationBusy=false;}
+}
+async function refreshAfterPayment(result){
+  const member=DB.members.find(m=>m.id===result.member_id);if(member&&result.due)member.due=result.due;
+  try{
+    // Uma leitura iniciada antes da gravação não serve como confirmação atualizada.
+    if(loadingAll)await loadingAll.catch(()=>{});
     await loadAll();
-    if(renewalError){
-      const message = "O pagamento foi salvo, mas o vencimento não foi atualizado. Não registre novamente. Confira o lançamento e ajuste o vencimento em Alunos > Editar. Detalhe: " + (renewalError.message || String(renewalError));
-      toast("Pagamento salvo; renovação pendente", message);
-      alert(message);
-      return;
-    }
-    toast(resultTitle, resultMessage);
-    maybeSendPaymentWhatsApp({ type, cat, amount, date, pay, memberId });
-  }catch(e){
-    const message = paymentSaved
-      ? "O pagamento já foi salvo. Não registre novamente. Recarregue os dados e confira o vencimento do aluno. " + (renewalError ? "A renovação falhou. " : "") + (e.message || String(e))
-      : e.message || String(e);
-    toast(paymentSaved ? "Pagamento salvo; confira os dados" : "Erro", message);
-    if(paymentSaved) alert(message);
-  }finally{
-    savingMovement = false;
-    button.disabled = false;
-  }
+  }catch(error){toast('Operação confirmada no banco','Não registre novamente. Falhou apenas a atualização da tela: '+(error.message||String(error)));return false;}
+  return true;
+}
+document.getElementById('btnRetryPayment').addEventListener('click',async()=>{
+  try{const pending=readPaymentPending();if(!pending)return renderPaymentPending();
+    if(!confirm('Consultar ou concluir o envio pendente de '+(pending.payload.desc||pending.action)+'? Será usado o mesmo identificador para não duplicar.'))return;
+    const result=await sendPaymentOperation(pending.action,pending.payload);await refreshAfterPayment(result);
+    toast('Envio confirmado','Operação '+result.id+'. Confira os dados antes de iniciar outro lançamento.');
+  }catch(error){toast('Envio não confirmado',error.message||String(error));}
 });
+async function inspectPayment(move){
+  const {data,error}=await sb.rpc('academia_payment_command',{p_action:'inspect',p_payload:{id:move.id,expected:movementSnapshot(move)},p_request_id:crypto.randomUUID()});
+  if(error)throw error;return data;
+}
+async function correctionPayload(move){
+  const preview=await inspectPayment(move),payload={id:move.id,expected:movementSnapshot(move)};
+  if(isMonthlyMovement(move)&&move.memberId&&!preview.tracked){
+    const due=prompt('Este pagamento é anterior à correção. Informe o vencimento correto do aluno SEM este lançamento (AAAA-MM-DD). Cancelar interrompe a operação. O sistema não consegue descobrir essa data pelo histórico antigo.',preview.current_due||'');
+    if(due===null)return null;if(!parseISO(due))throw Error('Vencimento informado inválido.');
+    payload.legacy_due=due;payload.expected_member_due=preview.current_due;
+  }
+  return {payload,preview};
+}
+
+let savingMovement=false;
+document.getElementById('btnAddMov').addEventListener('click',async()=>{
+  if(savingMovement)return;
+  const button=document.getElementById('btnAddMov');let confirmed=false;
+  try{
+    if(!DB.cash.isOpen)throw Error('Abra o caixa antes de registrar movimentações.');
+    const payload={type:document.getElementById('movType').value,cat:document.getElementById('movCat').value,amount:parseMoneyInput(document.getElementById('movAmount').value),date:document.getElementById('movDate').value,pay:document.getElementById('movPay').value,memberId:document.getElementById('movMember').value||null,desc:document.getElementById('movDesc').value.trim(),note:document.getElementById('movNote').value.trim()};
+    if(!parseISO(payload.date)||!Number.isFinite(payload.amount)||payload.amount<=0||!payload.desc)throw Error('Preencha uma data válida, valor positivo e descrição.');
+    const member=DB.members.find(m=>m.id===payload.memberId);
+    if(isMonthlyMovement(payload)){
+      if(!member)throw Error('Selecione o aluno da mensalidade.');
+      const choice=document.getElementById('movRenewal').value;
+      if(!['full','partial'].includes(choice))throw Error('Escolha pagamento integral ou parcial antes de salvar.');
+      payload.renew=choice==='full';
+      if(payload.renew){
+        if(member.status==='canceled')throw Error('Matrícula cancelada: registre sem renovação ou reative o aluno.');
+        payload.expected_due=member.due;payload.new_due=document.getElementById('movNextDue').value;
+        if(!parseISO(payload.new_due)||payload.new_due<=payload.date||payload.new_due<=member.due)throw Error('O novo vencimento deve ser posterior ao pagamento e ao vencimento atual.');
+      }
+      if(!confirm('Registrar '+moneyBR(payload.amount)+' para '+member.name+'? '+(payload.renew?'Novo vencimento: '+fmtDateBR(payload.new_due):'Pagamento parcial/acerto: vencimento será mantido.')))return;
+    }
+    savingMovement=true;button.disabled=true;
+    const result=await sendPaymentOperation('create',payload);confirmed=true;
+    document.getElementById('movAmount').value='';document.getElementById('movDesc').value='';document.getElementById('movNote').value='';
+    if(await refreshAfterPayment(result))toast('Pagamento registrado',result.renewed?'Vencimento atualizado para '+fmtDateBR(result.due):'Movimentação salva sem renovação.');
+    syncPaymentRenewal(true);maybeSendPaymentWhatsApp(payload);
+  }catch(error){toast(confirmed?'Pagamento confirmado':'Não foi possível confirmar',confirmed?'Não registre novamente. '+(error.message||String(error)):error.message||String(error));}
+  finally{savingMovement=false;button.disabled=false;renderPaymentPending();}
+});
+
 
 document.getElementById("btnClearMov").addEventListener("click", ()=>{
   document.getElementById("movAmount").value = "";
   document.getElementById("movDesc").value = "";
   document.getElementById("movNote").value = "";
+  syncPaymentRenewal(true);
   toast("Limpo", "Campos resetados.");
 });
+
 async function deleteMove(id){
-  try{
-    if(!isAdmin()) return toast("Acesso negado", "Somente admin pode excluir movimentações.");
-    if(!confirm("Excluir esta movimentação? Esta ação não pode ser desfeita.")) return;
-    const { error } = await sb.from("moves").delete().eq("id", id);
-    if(error) throw error;
-    toast("Excluído", "Movimentação removida.");
-    await loadAll();
-  }catch(e){ toast("Erro", e.message || String(e)); }
+ try{
+  if(!isAdmin())throw Error('Somente administradores podem excluir movimentações.');
+  const move=DB.moves.find(m=>m.id===id);if(!move)return;
+  if(!confirm('Excluir '+moneyBR(move.amount)+' — '+move.desc+'? Uma renovação rastreada será revertida junto com a exclusão, se não houver renovação posterior.'))return;
+  const correction=await correctionPayload(move);if(!correction)return;
+  const result=await sendPaymentOperation('delete',correction.payload);
+  if(await refreshAfterPayment(result))toast('Excluído','Movimentação e vencimento conferidos na mesma operação.');
+ }catch(error){toast('Exclusão não confirmada',error.message||String(error));}
 }
+
+
 window.deleteMove = deleteMove;
 
 function openMemberModal(member = null){
@@ -1953,29 +2005,38 @@ function openMoveModal(id){
 function closeMoveModal(){ document.getElementById("moveModal").classList.remove("show"); }
 document.getElementById("btnCloseMoveModal").addEventListener("click", closeMoveModal);
 document.getElementById("btnCancelMoveModal").addEventListener("click", closeMoveModal);
-document.getElementById("btnSaveMoveModal").addEventListener("click", async ()=>{
-  try{
-    const id = document.getElementById("editMoveId").value;
-    const payload = {
-      type: document.getElementById("editMovType").value,
-      cat: document.getElementById("editMovCat").value.trim(),
-      amount: parseMoneyInput(document.getElementById("editMovAmount").value),
-      date: document.getElementById("editMovDate").value,
-      pay: document.getElementById("editMovPay").value,
-      member_id: document.getElementById("editMovMember").value || null,
-      description: document.getElementById("editMovDesc").value.trim(),
-      note: document.getElementById("editMovNote").value.trim(),
-    };
-    if(!parseISO(payload.date) || !payload.cat || !payload.description || !Number.isFinite(payload.amount) || !(payload.amount > 0)){
-      return toast("Erro", "Preencha categoria, descrição, data e valor.");
-    }
-    const { error } = await sb.from("moves").update(payload).eq("id", id);
-    if(error) throw error;
-    closeMoveModal();
-    toast("Atualizado", "Movimentação alterada com sucesso.");
-    await loadAll();
-  }catch(e){ toast("Erro", e.message || String(e)); }
+
+let savingEditedPayment=false;
+document.getElementById('btnSaveMoveModal').addEventListener('click',async()=>{
+ if(savingEditedPayment)return;
+ const button=document.getElementById('btnSaveMoveModal');let confirmed=false;
+ try{
+  if(!isAdmin())throw Error('Somente administradores podem corrigir movimentações.');
+  const move=DB.moves.find(m=>m.id===document.getElementById('editMoveId').value);if(!move)throw Error('Movimentação não encontrada.');
+  savingEditedPayment=true;button.disabled=true;
+  const correction=await correctionPayload(move);if(!correction)return;
+  const payload={...correction.payload,type:document.getElementById('editMovType').value,cat:document.getElementById('editMovCat').value.trim(),amount:parseMoneyInput(document.getElementById('editMovAmount').value),date:document.getElementById('editMovDate').value,pay:document.getElementById('editMovPay').value,memberId:document.getElementById('editMovMember').value||null,desc:document.getElementById('editMovDesc').value.trim(),note:document.getElementById('editMovNote').value.trim()};
+  if(!parseISO(payload.date)||!Number.isFinite(payload.amount)||payload.amount<=0||!payload.cat||!payload.desc)throw Error('Confira data, valor, categoria e descrição.');
+  if(isMonthlyMovement(payload)){
+   const member=DB.members.find(m=>m.id===payload.memberId);if(!member)throw Error('Selecione o aluno da mensalidade.');
+   const choice=prompt('Digite INTEGRAL para renovar ou PARCIAL para manter o vencimento após retirar o efeito do lançamento anterior. Cancelar interrompe a edição.','');
+   if(choice===null)return;const normalized=choice.trim().toUpperCase();if(!['INTEGRAL','PARCIAL'].includes(normalized))throw Error('Informe INTEGRAL ou PARCIAL.');
+   payload.renew=normalized==='INTEGRAL';
+   if(payload.renew){
+    const sameMember=payload.memberId===move.memberId;
+    payload.expected_due=sameMember?correction.preview.current_due:member.due;
+    const base=sameMember?(payload.legacy_due|| (correction.preview.renewed?correction.preview.due_before:correction.preview.current_due)):member.due;
+    const due=prompt('Confirme o próximo vencimento após a edição (AAAA-MM-DD):',suggestedPaymentDue(payload.date,base));
+    if(due===null)return;if(!parseISO(due))throw Error('Vencimento inválido.');payload.new_due=due;
+   }
+  }
+  const result=await sendPaymentOperation('edit',payload);confirmed=true;closeMoveModal();
+  if(await refreshAfterPayment(result))toast('Atualizado','Movimentação e vencimento corrigidos na mesma operação.');
+ }catch(error){toast(confirmed?'Alteração confirmada':'Alteração não confirmada',error.message||String(error));}
+ finally{savingEditedPayment=false;button.disabled=false;renderPaymentPending();}
 });
+
+
 window.openMoveModal = openMoveModal;
 
 async function renderUsers(){
@@ -2157,7 +2218,7 @@ function validateLegacyBackup(data){
   return true;
 }
 function fillMemberSelects(){
-  const list = DB.members.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const list = DB.members.slice().sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base",numeric:true}));
   const selects = [
     [document.getElementById("movMember"), "—"],
     [document.getElementById("fMember"), "Todos"],
@@ -2252,10 +2313,13 @@ function renderAll(){
   if(late.length>0){ badge.classList.remove("hide"); badge.textContent = `${late.length} atrasados`; }
   else badge.classList.add("hide");
 
+  renderPaymentPending();
+  syncPaymentRenewal(false);
   renderDashboard();
   renderMovesTable();
   renderMembers();
   renderReport();
+  renderUpgrade();
 }
 
 let financeChartInstance = null;
@@ -2310,13 +2374,13 @@ function renderCharts(periodMoves){
   const ctx = document.getElementById("financeChart")?.getContext("2d");
   if(ctx){
     if(financeChartInstance) financeChartInstance.destroy();
-    financeChartInstance = new Chart(ctx, {type:"bar", data:{labels, datasets:[{label:"Entradas", data:incomes},{label:"Saídas", data:expenses}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:"#e5e7eb"}}}, scales:{x:{ticks:{color:"#94a3b8"}}, y:{ticks:{color:"#94a3b8"}}}}});
+    financeChartInstance = new Chart(ctx, {type:"bar", data:{labels, datasets:[{label:"Entradas", data:incomes},{label:"Saídas", data:expenses}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:"#334d3c"}}}, scales:{x:{ticks:{color:"#63766c"}}, y:{ticks:{color:"#94a3b8"}}}}});
   }
   const payRows = aggregateBy(periodMoves, m=>m.pay).slice(0,6);
   const ctxPay = document.getElementById("payChart")?.getContext("2d");
   if(ctxPay){
     if(payChartInstance) payChartInstance.destroy();
-    payChartInstance = new Chart(ctxPay, {type:"doughnut", data:{labels:payRows.map(x=>x.key), datasets:[{data:payRows.map(x=>x.total)}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:"#e5e7eb"}}}}});
+    payChartInstance = new Chart(ctxPay, {type:"doughnut", data:{labels:payRows.map(x=>x.key), datasets:[{data:payRows.map(x=>x.total)}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{color:"#334d3c"}}}}});
   }
 }
 function memberPassesDueFilter(m, dueFilter){
@@ -2494,7 +2558,7 @@ function renderMembers(){
       if(!hay.includes(q)) return false;
     }
     return true;
-  }).sort((a,b)=>a.name.localeCompare(b.name));
+  }).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base",numeric:true}));
   const body = document.getElementById("membersBody");
   body.innerHTML = "";
   list.forEach(m=>{
@@ -2517,7 +2581,9 @@ function renderMembers(){
         <td>${st}</td>
         <td>${escapeHtml(m.phone || "—")}</td>
         <td class="right">
-          ${btnCharge}
+          ${!canceled ? `<button class="btn primary" data-receive="${escapeHtml(m.id)}">Receber</button>` : ""}
+ <button class="btn" data-history="${escapeHtml(m.id)}">Histórico</button>
+ ${btnCharge}
           <button class="btn" onclick="editMember('${m.id}')">Editar</button>
           ${btnToggle}
           ${btnDel}
@@ -2722,8 +2788,40 @@ async function refreshWhenIdle(){
   if(!DB.profile || document.visibilityState!=="visible" || document.querySelector(".modal.show") || document.activeElement?.matches("input,textarea,select") || !document.getElementById("tab-settings").classList.contains("hide")) return;
   try{ await loadAll(); }catch(error){ toast("Atualização pendente", error.message || String(error)); }
 }
+window.addEventListener("storage",()=>{if(DB.profile)renderPaymentPending();});
 window.addEventListener("focus",refreshWhenIdle);
 setInterval(refreshWhenIdle,60000);
+let gymPlans = [], gymPlansError = '';
+const el = id => document.getElementById(id);
+function planFor(member){return gymPlans.find(p=>p.active && p.name.trim().toLocaleLowerCase('pt-BR')===(member?.plan||'').trim().toLocaleLowerCase('pt-BR'));}
+function addPlanMonths(iso,months){const d=parseISO(iso);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+months);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+async function loadPlans(){
+ try{const {data,error}=await sb.from('gym_plans').select('*').order('name');if(error)throw error;gymPlans=data||[];gymPlansError='';}
+ catch(e){gymPlans=[];gymPlansError='Planos indisponíveis. Execute planos.sql no Supabase ou confira suas permissões. '+(e.message||'');}
+ renderUpgrade();
+}
+function renderUpgrade(){
+ el('planWarning').textContent=gymPlansError;
+ el('planForm').classList.toggle('hide',!isAdmin());
+ el('planRows').innerHTML=gymPlans.map((p,i)=>`<tr><td>${escapeHtml(p.name)}</td><td>${moneyBR(p.amount)}</td><td>${p.months} mês(es)</td><td>${p.active?'Ativo':'Inativo'}</td><td>${isAdmin()?`<button class="btn" data-plan-edit="${i}">Editar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">Nenhum plano cadastrado. Cadastre os valores praticados pela academia.</td></tr>';
+ el('planOptions').innerHTML=gymPlans.filter(p=>p.active).map(p=>`<option value="${escapeHtml(p.name)}"></option>`).join('');
+ const active=DB.members.filter(m=>(m.status||'active')!=='canceled');
+ el('upgradeMemberCount').textContent=active.length+' alunos ativos · Lista em ordem alfabética';
+ renderCharges();
+}
+function chargeRows(){const q=el('chargeSearch').value.trim().toLocaleLowerCase('pt-BR');const mode=el('chargeRange').value;return DB.members.filter(m=>(m.status||'active')!=='canceled'&&m.due&&(mode==='late'?m.due<isoToday():m.due>=isoToday()&&m.due<=shiftISO(isoToday(),7))&&m.name.toLocaleLowerCase('pt-BR').includes(q)).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'}));}
+function renderCharges(){const rows=chargeRows();el('chargeRows').innerHTML=rows.map(m=>`<tr><td>${escapeHtml(m.name)}</td><td>${fmtDateBR(m.due)}</td><td>${escapeHtml(m.plan||'—')}</td><td>${planFor(m)?moneyBR(planFor(m).amount):'Valor não configurado'}</td><td><button class="btn" data-charge="${escapeHtml(m.id)}">WhatsApp</button> <button class="btn blue" data-receive="${escapeHtml(m.id)}">Receber</button></td></tr>`).join('')||'<tr><td colspan="5">Nenhum aluno neste filtro.</td></tr>';el('chargeCount').textContent=rows.length+' alunos · Valores de referência do plano, não saldo acumulado de dívidas.';}
+function preparePayment(id){const m=DB.members.find(x=>x.id===id);if(!m)return;if(m.status==='canceled')return toast('Matrícula cancelada','Reative o aluno antes de renovar.');setTab('mov');el('movType').value='income';el('movCat').value='Mensalidade';el('movMember').value=id;el('movDate').value=isoToday();el('movDesc').value='Mensalidade · '+m.name;el('movNote').value='';syncPaymentRenewal(true);el('movRenewal').value='full';syncPaymentRenewal(false);const p=planFor(m);if(p)el('movAmount').value=String(p.amount);el('movAmount').focus();el('paymentRenewalFields').scrollIntoView({behavior:'smooth',block:'center'});}
+function syncPaymentRenewal(reset=false){const member=DB.members.find(x=>x.id===el('movMember').value);const monthly=el('movType').value==='income'&&el('movCat').value.trim().toLowerCase().includes('mensal');el('paymentRenewalFields').classList.toggle('hide',!monthly);const choice=el('movRenewal'),due=el('movNextDue');if(reset){choice.value=member?.status==='canceled'?'partial':'';const payDate=el('movDate').value||isoToday();const base=member?.due&&member.due>payDate?member.due:payDate;due.value=member?addPlanMonths(base,planFor(member)?.months||1):'';}due.disabled=!monthly||choice.value!=='full';}
+function memberHistory(id){setTab('members');el('histMember').value=id;el('btnHistLoad').click();el('histBody').closest('.card').scrollIntoView({behavior:'smooth'});}
+function exportUpgradeCSV(filename,rows){const clean=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(clean).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.receive)preparePayment(b.dataset.receive);if(b.dataset.charge)chargeMemberWA(b.dataset.charge);if(b.dataset.history)memberHistory(b.dataset.history);if(b.dataset.planEdit!==undefined){const p=gymPlans[Number(b.dataset.planEdit)];el('planId').value=p.id;el('planName').value=p.name;el('planName').readOnly=true;el('planAmount').value=p.amount;el('planMonths').value=p.months;el('planActive').checked=p.active;}});
+el('planReset').onclick=()=>{el('planForm').reset();el('planId').value='';el('planName').readOnly=false;};
+el('planForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin())return;const button=el('planSave');if(button.disabled)return;const payload={name:el('planName').value.trim(),amount:Number(el('planAmount').value),months:Number(el('planMonths').value),active:el('planActive').checked};if(!payload.name||!Number.isFinite(payload.amount)||payload.amount<=0||!Number.isInteger(payload.months)||payload.months<1||payload.months>36)return toast('Confira o plano','Informe nome, valor positivo e duração entre 1 e 36 meses.');button.disabled=true;try{const id=el('planId').value;const query=id?sb.from('gym_plans').update(payload).eq('id',id):sb.from('gym_plans').insert(payload);const {data,error}=await query.select('id').single();if(error)throw error;if(!data)throw Error('O banco não confirmou o plano.');el('planReset').click();await loadPlans();toast('Plano salvo','Disponível para os atendentes.');}catch(e){toast('Não foi possível salvar',e.message);}finally{button.disabled=false;}};
+['chargeSearch','chargeRange'].forEach(id=>el(id).addEventListener('input',renderCharges));
+el('chargeCSV').onclick=()=>exportUpgradeCSV('cobrancas.csv',[['Aluno','Vencimento','Plano','Valor de referência','Telefone'],...chargeRows().map(m=>[m.name,m.due,m.plan,planFor(m)?.amount??'',m.phone])]);
+el('reportCSV').onclick=()=>{const from=el('rFrom').value,to=el('rTo').value,type=el('rType').value;if(from&&to&&from>to)return toast('Período inválido','A data inicial deve vir antes da final.');const rows=DB.moves.filter(m=>inRange(m.date,from,to)&&(type==='all'||m.type===type));exportUpgradeCSV('relatorio-financeiro.csv',[['Data','Tipo','Categoria','Aluno','Descrição','Valor','Método','Funcionário'],...rows.map(m=>[m.date,m.type==='income'?'Entrada':'Saída',m.cat,DB.members.find(a=>a.id===m.memberId)?.name||'',m.desc,m.amount,m.pay,m.staff])]);};
+
 (async function init(){
   if(!SUPABASE_URL.includes("http") || SUPABASE_ANON_KEY.includes("COLE_AQUI")) toast("Configuração", "Cole SUPABASE_URL e SUPABASE_ANON_KEY no código.");
   const { data } = await sb.auth.getSession();
