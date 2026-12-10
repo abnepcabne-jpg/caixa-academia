@@ -1154,7 +1154,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-se
 
     <!-- USUÁRIOS (ADMIN) -->
 <section id="tab-plans" class="hide"><div class="card"><h3>Planos da academia</h3><p class="upgrade-help">Preços e duração compartilhados entre os atendentes. O nome vincula o plano ao cadastro do aluno; ao editar, ele é preservado.</p><p id="planWarning" role="status"></p><form id="planForm"><input type="hidden" id="planId"><div class="row"><div class="field"><label for="planName">Nome</label><input id="planName" required placeholder="Mensal"></div><div class="field"><label for="planAmount">Valor total (R$)</label><input id="planAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="planMonths">Duração em meses</label><input id="planMonths" type="number" min="1" max="36" value="1" required></div><label><input id="planActive" type="checkbox" checked style="width:auto"> Ativo</label><button id="planSave" class="btn blue">Salvar plano</button><button id="planReset" class="btn" type="button">Novo / limpar</button></div></form><div class="upgrade-scroll"><table class="table"><thead><tr><th>Plano</th><th>Valor total</th><th>Duração</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="planRows"></tbody></table></div></section>
-<section id="tab-charges" class="hide"><div class="card"><h3>Cobranças e próximos vencimentos</h3><div class="upgrade-tools"><input id="chargeSearch" aria-label="Buscar aluno nas cobranças" placeholder="Buscar aluno" style="max-width:300px"><select id="chargeRange" aria-label="Período das cobranças" style="max-width:240px"><option value="late">Em atraso</option><option value="soon">Hoje e próximos 7 dias</option></select><button class="btn" id="chargeCSV">Exportar lista</button></div><p id="chargeCount" class="upgrade-help"></p><div class="upgrade-scroll"><table class="table"><thead><tr><th>Aluno</th><th>Vencimento</th><th>Plano</th><th>Valor de referência</th><th>Ações</th></tr></thead><tbody id="chargeRows"></tbody></table></div><p class="upgrade-help">WhatsApp abre a mensagem para você conferir e enviar. O recebimento só é registrado ao salvar.</p></div></section>
+<section id="tab-charges" class="hide"><div class="card"><div class="row" style="justify-content:space-between"><h3>Cobranças e saldo em aberto</h3><button class="btn" id="btnAddHistoricalBill">＋ Cobrança histórica</button></div><p class="upgrade-help">Cada linha representa um período. Pagamentos parciais reduzem o saldo e só quitam a matrícula quando o valor total for recebido.</p><div class="upgrade-tools"><input id="chargeSearch" aria-label="Buscar aluno nas cobranças" placeholder="Buscar aluno" style="max-width:300px"><select id="chargeRange" aria-label="Situação da cobrança" style="max-width:240px"><option value="open">Em aberto</option><option value="late">Em atraso</option><option value="paid">Quitadas</option><option value="all">Todas</option></select><button class="btn" id="chargeCSV">Exportar lista</button></div><p id="chargeCount" class="upgrade-help"></p><div class="upgrade-scroll"><table class="table"><thead><tr><th>Aluno / período</th><th>Vencimento</th><th>Valor</th><th>Pago</th><th>Saldo</th><th>Pagamentos e ações</th></tr></thead><tbody id="chargeRows"></tbody></table></div><p class="upgrade-help">Para alunos atuais, a primeira cobrança usa o vencimento atual e o preço do plano configurado. O WhatsApp abre a mensagem para revisão; o envio é manual.</p></div></section>
     <section id="tab-users" class="hide">
       <div class="grid">
         <div class="card" style="grid-column:span 12">
@@ -1299,6 +1299,10 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-se
     </div>
     <div class="row" style="margin-top:10px">
       <div class="field">
+        <label for="memberEnrolledAt">Data da matrícula</label>
+        <input id="memberEnrolledAt" type="date"/>
+      </div>
+      <div class="field">
         <label>Plano</label>
         <datalist id="planOptions"></datalist><input list="planOptions" id="memberPlan" placeholder="Mensal"/>
       </div>
@@ -1314,6 +1318,10 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-se
         </select>
       </div>
     </div>
+    <div class="row hide" id="cancellationFields" style="margin-top:10px">
+      <div class="field"><label for="memberCanceledAt">Data do cancelamento</label><input id="memberCanceledAt" type="date"/></div>
+      <div class="field" style="min-width:280px"><label for="memberCancellationReason">Motivo do cancelamento</label><input id="memberCancellationReason" maxlength="300" placeholder="Ex.: mudança, pausa, solicitação do aluno"/></div>
+    </div>
     <div class="row" style="margin-top:10px">
       <div class="field" style="min-width:100%">
         <label>Observações</label>
@@ -1326,6 +1334,10 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-se
     </div>
   </div>
 </div>
+
+<div class="modal" id="billingPaymentModal"><div class="modalCard"><div class="modalHead"><div><h3>Receber cobrança</h3><p id="billingPaymentInfo" class="muted"></p></div><button class="btn" type="button" onclick="closeBillingPayment()">Fechar</button></div><input type="hidden" id="billingPaymentBill"><div class="row"><div class="field"><label for="billingPaymentAmount">Valor recebido (R$)</label><input id="billingPaymentAmount" inputmode="decimal" required></div><div class="field"><label for="billingPaymentDate">Data</label><input id="billingPaymentDate" type="date" required></div><div class="field"><label for="billingPaymentMethod">Forma de pagamento</label><select id="billingPaymentMethod"><option>PIX</option><option>Dinheiro</option><option>Cartão Débito</option><option>Cartão Crédito</option><option>Transferência</option></select></div></div><div class="field" style="margin-top:10px"><label for="billingPaymentNote">Observação</label><input id="billingPaymentNote" maxlength="2000"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" onclick="closeBillingPayment()">Cancelar</button><button class="btn blue" id="btnBillingPayment">Registrar e gerar recibo</button></div></div></div>
+<div class="modal" id="billingHistoryModal"><div class="modalCard"><div class="modalHead"><div><h3 id="billingHistoryTitle">Histórico da cobrança</h3></div><button class="btn" type="button" onclick="document.getElementById('billingHistoryModal').classList.remove('show')">Fechar</button></div><div id="billingHistoryContent"></div></div></div>
+<div class="modal" id="billingCreateModal"><div class="modalCard"><div class="modalHead"><h3>Cadastrar cobrança histórica</h3><button class="btn" type="button" onclick="closeBillingCreate()">Fechar</button></div><p class="upgrade-help">Use para períodos anteriores que não aparecem no histórico legado. Confira o saldo antes de salvar para evitar duplicar uma dívida.</p><div class="row"><div class="field"><label for="billingNewMember">Aluno</label><select id="billingNewMember"></select></div><div class="field"><label for="billingNewPlan">Plano ou descrição</label><input id="billingNewPlan" value="Ajuste histórico" maxlength="100"></div></div><div class="row"><div class="field"><label for="billingNewStart">Início do período</label><input id="billingNewStart" type="date"></div><div class="field"><label for="billingNewEnd">Fim do período</label><input id="billingNewEnd" type="date"></div><div class="field"><label for="billingNewDue">Vencimento</label><input id="billingNewDue" type="date"></div></div><div class="row"><div class="field"><label for="billingNewAmount">Valor total (R$)</label><input id="billingNewAmount" inputmode="decimal"></div><div class="field"><label for="billingNewMonths">Duração (meses)</label><input id="billingNewMonths" type="number" min="1" max="36" value="1"></div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeBillingCreate()">Cancelar</button><button class="btn blue" id="btnCreateHistoricalBill">Salvar cobrança</button></div></div></div>
 
 <div class="modal" id="moveModal">
   <div class="modalCard">
@@ -1568,7 +1580,7 @@ let DB = {
   },
   profile: null,
   cash: { isOpen:false, openedAt:null, closedAt:null, openedBy:null, closedBy:null },
-  members: [],
+  members: [], bills: [],
   moves: [],
   users: []
 };
@@ -1654,10 +1666,11 @@ async function loadAllSnapshot(){
   if(currentUserId() !== userId) return;
   const c=cashRows[0];
   DB.cash=c?{isOpen:!!c.is_open,openedAt:c.opened_at,closedAt:c.closed_at,openedBy:c.opened_by,closedBy:c.closed_by}:{isOpen:false,openedAt:null,closedAt:null,openedBy:null,closedBy:null};
-  DB.members=members.map(m=>({id:m.id,name:m.name,phone:m.phone||"",plan:m.plan||"Mensal",due:m.due,notes:m.notes||"",status:m.status||"active"})).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base",numeric:true}));
+  DB.members=members.map(m=>({id:m.id,name:m.name,phone:m.phone||"",plan:m.plan||"Mensal",due:m.due,notes:m.notes||"",status:m.status||"active",enrolledAt:m.enrolled_at||null,canceledAt:m.canceled_at||null,cancellationReason:m.cancellation_reason||""})).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base",numeric:true}));
   DB.moves=moves.map(m=>({id:m.id,type:m.type,cat:m.cat,amount:Number(m.amount),date:m.date,pay:m.pay,memberId:m.member_id,desc:m.description,note:m.note||"",staff:m.staff_name||"—",staffUserId:m.staff_user_id||null,createdAt:m.created_at||null})).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||"")||String(a.id).localeCompare(String(b.id)));
   DB.users=users.map(u=>({...u,email:"—"}));
   await loadPlans();
+  await loadBilling();
   renderAll();
 }
 function renderAuth(logged){
@@ -1868,19 +1881,7 @@ document.getElementById('btnAddMov').addEventListener('click',async()=>{
     if(!DB.cash.isOpen)throw Error('Abra o caixa antes de registrar movimentações.');
     const payload={type:document.getElementById('movType').value,cat:document.getElementById('movCat').value,amount:parseMoneyInput(document.getElementById('movAmount').value),date:document.getElementById('movDate').value,pay:document.getElementById('movPay').value,memberId:document.getElementById('movMember').value||null,desc:document.getElementById('movDesc').value.trim(),note:document.getElementById('movNote').value.trim()};
     if(!parseISO(payload.date)||!Number.isFinite(payload.amount)||payload.amount<=0||!payload.desc)throw Error('Preencha uma data válida, valor positivo e descrição.');
-    const member=DB.members.find(m=>m.id===payload.memberId);
-    if(isMonthlyMovement(payload)){
-      if(!member)throw Error('Selecione o aluno da mensalidade.');
-      const choice=document.getElementById('movRenewal').value;
-      if(!['full','partial'].includes(choice))throw Error('Escolha pagamento integral ou parcial antes de salvar.');
-      payload.renew=choice==='full';
-      if(payload.renew){
-        if(member.status==='canceled')throw Error('Matrícula cancelada: registre sem renovação ou reative o aluno.');
-        payload.expected_due=member.due;payload.new_due=document.getElementById('movNextDue').value;
-        if(!parseISO(payload.new_due)||payload.new_due<=payload.date||payload.new_due<=member.due)throw Error('O novo vencimento deve ser posterior ao pagamento e ao vencimento atual.');
-      }
-      if(!confirm('Registrar '+moneyBR(payload.amount)+' para '+member.name+'? '+(payload.renew?'Novo vencimento: '+fmtDateBR(payload.new_due):'Pagamento parcial/acerto: vencimento será mantido.')))return;
-    }
+    if(isMonthlyMovement(payload))throw Error('Para vincular o pagamento à cobrança e atualizar o saldo, use Alunos ou Cobranças > Receber.');
     savingMovement=true;button.disabled=true;
     const result=await sendPaymentOperation('create',payload);confirmed=true;
     document.getElementById('movAmount').value='';document.getElementById('movDesc').value='';document.getElementById('movNote').value='';
@@ -1903,6 +1904,7 @@ async function deleteMove(id){
  try{
   if(!isAdmin())throw Error('Somente administradores podem excluir movimentações.');
   const move=DB.moves.find(m=>m.id===id);if(!move)return;
+  if((DB.bills||[]).some(b=>(b.payments||[]).some(p=>p.move_id===id)))throw Error('Este recebimento está vinculado a uma cobrança; a exclusão direta está bloqueada para preservar saldo e recibo.');
   if(!confirm('Excluir '+moneyBR(move.amount)+' — '+move.desc+'? Uma renovação rastreada será revertida junto com a exclusão, se não houver renovação posterior.'))return;
   const correction=await correctionPayload(move);if(!correction)return;
   const result=await sendPaymentOperation('delete',correction.payload);
@@ -1918,12 +1920,18 @@ function openMemberModal(member = null){
   document.getElementById("memberModalTitle").textContent = member ? "Editar aluno" : "Adicionar aluno";
   document.getElementById("memberName").value = member?.name || "";
   document.getElementById("memberPhone").value = member?.phone || "";
+  document.getElementById("memberEnrolledAt").value = member ? (member.enrolledAt || "") : isoToday();
   document.getElementById("memberPlan").value = member?.plan || "Mensal";
   document.getElementById("memberDue").value = member?.due || isoToday();
   document.getElementById("memberStatus").value = member?.status || "active";
+  document.getElementById("memberCanceledAt").value = member?.canceledAt || "";
+  document.getElementById("memberCancellationReason").value = member?.cancellationReason || "";
+  toggleCancellationFields();
   document.getElementById("memberNotes").value = member?.notes || "";
   document.getElementById("memberModal").classList.add("show");
 }
+function toggleCancellationFields(){document.getElementById("cancellationFields").classList.toggle("hide",document.getElementById("memberStatus").value!=="canceled");}
+document.getElementById("memberStatus").addEventListener("change",toggleCancellationFields);
 function closeMemberModal(){ document.getElementById("memberModal").classList.remove("show"); }
 document.getElementById("btnAddMember").addEventListener("click", ()=> openMemberModal());
 document.getElementById("btnCloseMemberModal").addEventListener("click", closeMemberModal);
@@ -1931,16 +1939,25 @@ document.getElementById("btnCancelMemberModal").addEventListener("click", closeM
 document.getElementById("btnSaveMemberModal").addEventListener("click", async ()=>{
   try{
     const id = document.getElementById("memberEditId").value;
+    const existingMember = id ? DB.members.find(m=>m.id===id) : null;
     const name = document.getElementById("memberName").value.trim();
     const phone = document.getElementById("memberPhone").value.trim();
+    const enrolledAt = document.getElementById("memberEnrolledAt").value;
     const plan = document.getElementById("memberPlan").value.trim() || "Mensal";
     const due = document.getElementById("memberDue").value || isoToday();
     const status = document.getElementById("memberStatus").value;
+    const canceledAt = status==="canceled" ? (document.getElementById("memberCanceledAt").value || isoToday()) : null;
+    const cancellationReason = status==="canceled" ? document.getElementById("memberCancellationReason").value.trim() : null;
     const notes = document.getElementById("memberNotes").value.trim();
     if(!name) return toast("Erro", "Informe o nome do aluno.");
     if(!parseISO(due)) return toast("Erro", "Informe um vencimento válido.");
+    if(existingMember && due!==existingMember.due && (DB.bills||[]).some(b=>b.member_id===id&&Number(b.balance)>0)) return toast("Cobrança em aberto","Quite a cobrança atual antes de mudar o vencimento, para manter o saldo vinculado ao período correto.");
+    if(enrolledAt && !parseISO(enrolledAt)) return toast("Erro", "Informe uma data de matrícula válida.");
+    if(!id && !enrolledAt) return toast("Erro", "Informe a data da matrícula.");
+    if(status==="canceled" && !cancellationReason) return toast("Erro", "Informe o motivo do cancelamento.");
     if(phone && !normalizePhoneToWA(phone)) return toast("Erro", "Confira o telefone com DDD.");
-    const payload = { name, phone, plan, due, status, notes };
+    const previous = existingMember;
+    const payload = { name, phone, plan, due, status, notes, enrolled_at:enrolledAt||null, canceled_at:status==="canceled"?canceledAt:(previous?.canceledAt||null), cancellation_reason:status==="canceled"?cancellationReason:(previous?.cancellationReason||null) };
     let error;
     if(id){ ({ error } = await sb.from("members").update(payload).eq("id", id)); }
     else { ({ error } = await sb.from("members").insert(payload)); }
@@ -1960,12 +1977,17 @@ async function setMemberStatus(id, status){
   try{
     const m = DB.members.find(x=>x.id===id);
     if(!m) return;
+    const canceledAt = status==="canceled" ? (prompt("Data do cancelamento (AAAA-MM-DD)",isoToday()) || "") : null;
+    if(status==="canceled" && !parseISO(canceledAt)) return toast("Data inválida","Informe a data no formato AAAA-MM-DD.");
+    const reason = status==="canceled" ? (prompt("Motivo do cancelamento") || "").trim() : null;
+    if(status==="canceled" && !reason) return toast("Motivo obrigatório","Informe por que a matrícula foi cancelada.");
     const label = status==="canceled" ? "Matrícula cancelada" : "Matrícula reativada";
     const msg = status==="canceled"
       ? `Cancelar a matrícula de "${m.name}"? (O aluno não contará como atrasado e não receberá cobrança.)`
       : `Reativar a matrícula de "${m.name}"?`;
     if(!confirm(msg)) return;
-    const { error } = await sb.from("members").update({ status }).eq("id", id);
+    const changes = status==="canceled" ? { status, canceled_at:canceledAt, cancellation_reason:reason } : { status };
+    const { error } = await sb.from("members").update(changes).eq("id", id);
     if(error) throw error;
     toast("Atualizado", `${label}: ${m.name}`);
     await loadAll();
@@ -1991,6 +2013,7 @@ window.deleteMember = deleteMember;
 function openMoveModal(id){
   const m = DB.moves.find(x=>x.id===id);
   if(!m) return;
+  if((DB.bills||[]).some(b=>(b.payments||[]).some(p=>p.move_id===id)))return toast("Recebimento vinculado","A edição direta está bloqueada para preservar saldo e recibo.");
   document.getElementById("editMoveId").value = m.id;
   document.getElementById("editMovType").value = m.type;
   document.getElementById("editMovCat").value = m.cat || "";
@@ -2159,7 +2182,7 @@ document.getElementById("btnSaveSettings").addEventListener("click", ()=>{
 document.getElementById("btnBackupExport").addEventListener("click", async ()=>{
   try{
     await loadAll();
-    const payload = { exportedAt: new Date().toISOString(), gymName: DB.settings.gymName || "", format: "academia-html-original", version: 1, settings: {...DB.settings}, members: DB.members, moves: DB.moves, cash: DB.cash };
+    const payload = { exportedAt: new Date().toISOString(), gymName: DB.settings.gymName || "", format: "academia-html-original", version: 2, settings: {...DB.settings}, members: DB.members, moves: DB.moves, cash: DB.cash };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2181,7 +2204,7 @@ document.getElementById("backupFile").addEventListener("change", async (ev)=>{
     if(!confirm("Importar backup? Isso vai inserir/atualizar alunos e movimentações no Supabase.")){ ev.target.value = ""; return; }
     if(Array.isArray(data.members) && data.members.length){
       const { error: e1 } = await sb.from("members").upsert(data.members.map(m=>({
-        id: m.id, name: m.name, phone: m.phone || "", plan: m.plan || "Mensal", due: m.due, notes: m.notes || "", status: m.status || "active"
+        id: m.id, name: m.name, phone: m.phone || "", plan: m.plan || "Mensal", due: m.due, notes: m.notes || "", status: m.status || "active", enrolled_at:m.enrolledAt||m.enrolled_at||null, canceled_at:m.canceledAt||m.canceled_at||null, cancellation_reason:m.cancellationReason||m.cancellation_reason||null
       })), { onConflict: "id" });
       if(e1) throw e1;
     }
@@ -2575,7 +2598,7 @@ function renderMembers(){
     const btnDel = isAdmin() ? `<button class="btn danger" onclick="deleteMember('${m.id}')">Excluir</button>` : ``;
     body.insertAdjacentHTML("beforeend", `
       <tr>
-        <td><div style="font-weight:900">${escapeHtml(m.name)}</div>${m.notes ? `<div class="muted">${escapeHtml(m.notes)}</div>` : `<div class="muted">—</div>`}</td>
+      <td><div style="font-weight:900">${escapeHtml(m.name)}</div><div class="muted">Matrícula: ${m.enrolledAt?fmtDateBR(m.enrolledAt):"Não informada"}</div>${canceled&&m.canceledAt?`<div class="muted">Cancelada em ${fmtDateBR(m.canceledAt)}${m.cancellationReason?" · "+escapeHtml(m.cancellationReason):""}</div>`:""}${m.notes ? `<div class="muted">${escapeHtml(m.notes)}</div>` : ""}</td>
         <td>${escapeHtml(m.plan || "—")}</td>
         <td class="mono">${fmtDateBR(m.due)}</td>
         <td>${st}</td>
@@ -2791,7 +2814,7 @@ async function refreshWhenIdle(){
 window.addEventListener("storage",()=>{if(DB.profile)renderPaymentPending();});
 window.addEventListener("focus",refreshWhenIdle);
 setInterval(refreshWhenIdle,60000);
-let gymPlans = [], gymPlansError = '';
+let gymPlans = [], gymPlansError = '', billingError = '';
 const el = id => document.getElementById(id);
 function planFor(member){return gymPlans.find(p=>p.active && p.name.trim().toLocaleLowerCase('pt-BR')===(member?.plan||'').trim().toLocaleLowerCase('pt-BR'));}
 function addPlanMonths(iso,months){const d=parseISO(iso);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+months);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -2803,17 +2826,31 @@ async function loadPlans(){
 function renderUpgrade(){
  el('planWarning').textContent=gymPlansError;
  el('planForm').classList.toggle('hide',!isAdmin());
+ el('btnAddHistoricalBill').classList.toggle('hide',!isAdmin());
  el('planRows').innerHTML=gymPlans.map((p,i)=>`<tr><td>${escapeHtml(p.name)}</td><td>${moneyBR(p.amount)}</td><td>${p.months} mês(es)</td><td>${p.active?'Ativo':'Inativo'}</td><td>${isAdmin()?`<button class="btn" data-plan-edit="${i}">Editar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">Nenhum plano cadastrado. Cadastre os valores praticados pela academia.</td></tr>';
  el('planOptions').innerHTML=gymPlans.filter(p=>p.active).map(p=>`<option value="${escapeHtml(p.name)}"></option>`).join('');
+ const selectedMember=el('billingNewMember').value;el('billingNewMember').innerHTML=DB.members.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.status==='canceled'?' · cancelado':''}</option>`).join('');if(DB.members.some(m=>m.id===selectedMember))el('billingNewMember').value=selectedMember;
  const active=DB.members.filter(m=>(m.status||'active')!=='canceled');
  el('upgradeMemberCount').textContent=active.length+' alunos ativos · Lista em ordem alfabética';
  renderCharges();
 }
-function chargeRows(){const q=el('chargeSearch').value.trim().toLocaleLowerCase('pt-BR');const mode=el('chargeRange').value;return DB.members.filter(m=>(m.status||'active')!=='canceled'&&m.due&&(mode==='late'?m.due<isoToday():m.due>=isoToday()&&m.due<=shiftISO(isoToday(),7))&&m.name.toLocaleLowerCase('pt-BR').includes(q)).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'}));}
-function renderCharges(){const rows=chargeRows();el('chargeRows').innerHTML=rows.map(m=>`<tr><td>${escapeHtml(m.name)}</td><td>${fmtDateBR(m.due)}</td><td>${escapeHtml(m.plan||'—')}</td><td>${planFor(m)?moneyBR(planFor(m).amount):'Valor não configurado'}</td><td><button class="btn" data-charge="${escapeHtml(m.id)}">WhatsApp</button> <button class="btn blue" data-receive="${escapeHtml(m.id)}">Receber</button></td></tr>`).join('')||'<tr><td colspan="5">Nenhum aluno neste filtro.</td></tr>';el('chargeCount').textContent=rows.length+' alunos · Valores de referência do plano, não saldo acumulado de dívidas.';}
-function preparePayment(id){const m=DB.members.find(x=>x.id===id);if(!m)return;if(m.status==='canceled')return toast('Matrícula cancelada','Reative o aluno antes de renovar.');setTab('mov');el('movType').value='income';el('movCat').value='Mensalidade';el('movMember').value=id;el('movDate').value=isoToday();el('movDesc').value='Mensalidade · '+m.name;el('movNote').value='';syncPaymentRenewal(true);el('movRenewal').value='full';syncPaymentRenewal(false);const p=planFor(m);if(p)el('movAmount').value=String(p.amount);el('movAmount').focus();el('paymentRenewalFields').scrollIntoView({behavior:'smooth',block:'center'});}
+function closeBillingCreate(){el('billingCreateModal').classList.remove('show');}
+el('btnAddHistoricalBill').addEventListener('click',()=>{if(!isAdmin())return;el('billingCreateModal').classList.add('show');});
+el('btnCreateHistoricalBill').addEventListener('click',async()=>{if(!isAdmin())return;const memberId=el('billingNewMember').value,start=el('billingNewStart').value,end=el('billingNewEnd').value,due=el('billingNewDue').value,amount=parseMoneyInput(el('billingNewAmount').value),plan=el('billingNewPlan').value.trim(),months=Number(el('billingNewMonths').value);if(!memberId||!parseISO(start)||!parseISO(end)||!parseISO(due)||start>end||!Number.isFinite(amount)||amount<=0||!plan||!Number.isInteger(months)||months<1||months>36)return toast('Confira a cobrança','Informe aluno, período, vencimento, valor e duração válidos.');const button=el('btnCreateHistoricalBill');button.disabled=true;try{const {error}=await sb.rpc('academia_billing_create',{p_member_id:memberId,p_period_start:start,p_period_end:end,p_due_date:due,p_amount:amount,p_plan_name:plan,p_term_months:months});if(error)throw error;closeBillingCreate();el('billingNewAmount').value='';await loadBilling();toast('Cobrança cadastrada','O novo saldo aparece na lista de cobranças.');}catch(e){toast('Não foi possível cadastrar',e.message||String(e));}finally{button.disabled=false;}});
+async function loadBilling(){try{const {error:syncError}=await sb.rpc('academia_billing_sync');if(syncError)throw syncError;const {data,error}=await sb.rpc('academia_billing_list');if(error)throw error;DB.bills=Array.isArray(data)?data:[];billingError='';}catch(e){DB.bills=[];billingError='Cobranças indisponíveis. Execute academia-melhorias.sql no Supabase. '+(e.message||'');}renderCharges();}
+function chargeRows(){const q=el('chargeSearch').value.trim().toLocaleLowerCase('pt-BR');const mode=el('chargeRange').value;return (DB.bills||[]).filter(b=>(mode==='all'||(mode==='open'?Number(b.balance)>0:b.status===mode))&&String(b.member_name||'').toLocaleLowerCase('pt-BR').includes(q)).sort((a,b)=>a.due_date.localeCompare(b.due_date)||a.member_name.localeCompare(b.member_name,'pt-BR',{sensitivity:'base'}));}
+function renderCharges(){const rows=chargeRows();if(billingError){el('chargeRows').innerHTML=`<tr><td colspan="6">${escapeHtml(billingError)}</td></tr>`;el('chargeCount').textContent='';return;}const open=rows.filter(b=>Number(b.balance)>0).reduce((s,b)=>s+Number(b.balance),0);el('chargeRows').innerHTML=rows.map(b=>{const paid=(b.payments||[]).map(p=>`<button class="btn" data-bill-receipt="${b.id}|${p.move_id}">Recibo #${p.receipt_no}</button>`).join(' ');const actions=Number(b.balance)>0?`<button class="btn blue" data-bill-pay="${b.id}">Receber</button> <button class="btn" data-bill-contact="${b.id}">Cobrar WhatsApp</button>`:'';return `<tr><td><b>${escapeHtml(b.member_name)}</b><div class="muted">${fmtDateBR(b.period_start)} a ${fmtDateBR(b.period_end)} · ${escapeHtml(b.plan_name)}</div></td><td>${fmtDateBR(b.due_date)}<div>${b.status==='late'?'<span class="tag bad">Atrasada</span>':b.status==='paid'?'<span class="tag good">Quitada</span>':'<span class="tag warn">Em aberto</span>'}</div></td><td class="mono">${moneyBR(b.amount)}</td><td class="mono">${moneyBR(b.paid)}</td><td class="mono">${moneyBR(b.balance)}</td><td>${actions} <button class="btn" data-bill-history="${b.id}">Histórico</button><div class="row" style="margin-top:4px">${paid}</div></td></tr>`;}).join('')||'<tr><td colspan="6">Nenhuma cobrança neste filtro.</td></tr>';el('chargeCount').textContent=`${rows.length} cobrança(s) · saldo em aberto nesta lista: ${moneyBR(open)}`;}
+function preparePayment(id){const bill=(DB.bills||[]).filter(x=>x.member_id===id&&Number(x.balance)>0).sort((a,b)=>a.due_date.localeCompare(b.due_date))[0];if(!bill)return toast('Sem saldo em aberto','Atualize as cobranças ou confira se o plano do aluno tem preço cadastrado.');openBillingPayment(bill.id);}
 function syncPaymentRenewal(reset=false){const member=DB.members.find(x=>x.id===el('movMember').value);const monthly=el('movType').value==='income'&&el('movCat').value.trim().toLowerCase().includes('mensal');el('paymentRenewalFields').classList.toggle('hide',!monthly);const choice=el('movRenewal'),due=el('movNextDue');if(reset){choice.value=member?.status==='canceled'?'partial':'';const payDate=el('movDate').value||isoToday();const base=member?.due&&member.due>payDate?member.due:payDate;due.value=member?addPlanMonths(base,planFor(member)?.months||1):'';}due.disabled=!monthly||choice.value!=='full';}
 function memberHistory(id){setTab('members');el('histMember').value=id;el('btnHistLoad').click();el('histBody').closest('.card').scrollIntoView({behavior:'smooth'});}
+function openBillingPayment(id){const b=(DB.bills||[]).find(x=>x.id===id);if(!b)return toast('Cobrança não encontrada','Atualize a lista e tente novamente.');el('billingPaymentBill').value=id;el('billingPaymentInfo').textContent=b.member_name+' · período '+fmtDateBR(b.period_start)+' a '+fmtDateBR(b.period_end)+' · saldo '+moneyBR(b.balance);el('billingPaymentAmount').value=Number(b.balance).toFixed(2).replace('.',',');el('billingPaymentDate').value=isoToday();el('billingPaymentNote').value='';el('billingPaymentModal').classList.add('show');}
+function closeBillingPayment(){el('billingPaymentModal').classList.remove('show');}
+function receiptPDF(b,p){if(!window.jspdf?.jsPDF)return toast('PDF indisponível','A biblioteca de recibos não carregou.');const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});let y=28;const paidAtReceipt=(b.payments||[]).filter(x=>Number(x.receipt_no)<=Number(p.receipt_no)).reduce((s,x)=>s+Number(x.amount),0);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(DB.settings.gymName||'Academia',20,y);y+=12;doc.setFontSize(14);doc.text('RECIBO DE PAGAMENTO',20,y);y+=10;doc.setFont('helvetica','normal');doc.setFontSize(11);[['Recibo',String(p.receipt_no)],['Aluno',b.member_name],['Período',fmtDateBR(b.period_start)+' a '+fmtDateBR(b.period_end)],['Data do recebimento',fmtDateBR(p.date)],['Forma de pagamento',p.pay],['Valor recebido',moneyBR(p.amount)],['Valor total do período',moneyBR(b.amount)],['Saldo após este recebimento',moneyBR(Math.max(0,Number(b.amount)-paidAtReceipt))]].forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k+':',20,y);doc.setFont('helvetica','normal');doc.text(String(v||'—'),68,y);y+=9;});if(p.note){y+=4;doc.setFont('helvetica','bold');doc.text('Observação:',20,y);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(String(p.note),115),48,y);y+=12;}y+=10;doc.setDrawColor(150);doc.line(20,y,100,y);doc.text('Responsável',20,y+6);doc.save('recibo-'+String(p.receipt_no).padStart(6,'0')+'.pdf');}
+async function submitBillingPayment(){const button=el('btnBillingPayment');if(button.disabled)return;const payload={bill_id:el('billingPaymentBill').value,amount:parseMoneyInput(el('billingPaymentAmount').value),date:el('billingPaymentDate').value,pay:el('billingPaymentMethod').value,note:el('billingPaymentNote').value.trim()};if(!payload.bill_id||!Number.isFinite(payload.amount)||!parseISO(payload.date))return toast('Confira os dados','Informe valor e data válidos.');const bill=(DB.bills||[]).find(x=>x.id===payload.bill_id);if(!bill||payload.amount>Number(bill.balance))return toast('Valor acima do saldo','O recebimento não pode ultrapassar o saldo da cobrança.');button.disabled=true;const key='academia_bill_pending_v1_'+currentUserId();try{let pending=null;try{pending=JSON.parse(localStorage.getItem(key)||'null')}catch{}if(pending&&(JSON.stringify(pending.payload)!==JSON.stringify(payload)))throw Error('Há um envio de cobrança sem confirmação. Repita os mesmos dados antes de iniciar outro.');if(!pending){pending={id:crypto.randomUUID(),payload};localStorage.setItem(key,JSON.stringify(pending));}const {data,error}=await sb.rpc('academia_billing_payment',{p_bill_id:pending.payload.bill_id,p_amount:pending.payload.amount,p_date:pending.payload.date,p_pay:pending.payload.pay,p_note:pending.payload.note,p_request_id:pending.id});if(error){if(error.code&&(/^(P0001|22|23|42|57)/.test(error.code)||error.code==='PGRST202'))localStorage.removeItem(key);throw error;}if(!data?.move_id)throw Error('O banco não confirmou o recibo. Tente novamente com os mesmos dados.');localStorage.removeItem(key);closeBillingPayment();await loadAll();const updated=(DB.bills||[]).find(x=>x.id===data.bill_id)||{...bill,paid:Number(bill.paid)+Number(data.amount),balance:Number(data.balance)};const payRow=(updated.payments||[]).find(x=>x.move_id===data.move_id)||{...data};receiptPDF(updated,payRow);toast('Recebimento registrado',data.settled?'Cobrança quitada. O recibo foi gerado.':'Saldo restante: '+moneyBR(data.balance));}catch(e){toast('Não foi possível confirmar',e.message||String(e));}finally{button.disabled=false;}}
+function showBillHistory(id){const b=(DB.bills||[]).find(x=>x.id===id);if(!b)return;el('billingHistoryTitle').textContent='Histórico · '+b.member_name+' · '+fmtDateBR(b.period_start)+' a '+fmtDateBR(b.period_end);const payments=(b.payments||[]).map(p=>`<tr><td>${fmtDateBR(p.date)}</td><td>${escapeHtml(p.pay)}</td><td>${moneyBR(p.amount)}</td><td><button class="btn" data-bill-receipt="${b.id}|${p.move_id}">Recibo #${p.receipt_no}</button></td></tr>`).join('')||'<tr><td colspan="4">Nenhum pagamento nesta cobrança.</td></tr>';const contacts=(b.contacts||[]).map(c=>`<li>${fmtDateBR(String(c.created_at).slice(0,10))} · Mensagem preparada por ${escapeHtml(c.actor_name||'equipe')}. <span class="muted">O sistema não confirma o envio.</span><div class="muted">${escapeHtml(c.message)}</div></li>`).join('')||'<li>Nenhuma cobrança preparada pelo sistema.</li>';el('billingHistoryContent').innerHTML=`<p>Valor: <b>${moneyBR(b.amount)}</b> · Pago: <b>${moneyBR(b.paid)}</b> · Saldo: <b>${moneyBR(b.balance)}</b></p><h4>Pagamentos</h4><div class="upgrade-scroll"><table class="table"><thead><tr><th>Data</th><th>Forma</th><th>Valor</th><th>Recibo</th></tr></thead><tbody>${payments}</tbody></table></div><h4>Contatos</h4><ul>${contacts}</ul>`;el('billingHistoryModal').classList.add('show');}
+async function prepareBillContact(id){const b=(DB.bills||[]).find(x=>x.id===id);if(!b)return;const m=DB.members.find(x=>x.id===b.member_id);if(!m?.phone)return toast('Sem WhatsApp','Cadastre um telefone com DDD na matrícula.');const phone=normalizePhoneToWA(m.phone);if(!phone)return toast('Telefone inválido','Confira o telefone cadastrado.');const tab=window.open('about:blank','_blank');if(!tab)return toast('Permita pop-ups','O navegador bloqueou a abertura do WhatsApp.');const message=`Olá ${m.name}, há ${moneyBR(b.balance)} em aberto referente ao período de ${fmtDateBR(b.period_start)} a ${fmtDateBR(b.period_end)}, com vencimento em ${fmtDateBR(b.due_date)}. PIX: ${DB.settings.pixKey||'confirme a chave com a academia'}. Se já pagou, desconsidere. ${DB.settings.gymName||''}`;try{const {error}=await sb.rpc('academia_log_collection',{p_bill_id:b.id,p_message:message});if(error)throw error;tab.location.href=`https://wa.me/${phone}?text=${encodeURIComponent(message)}`;await loadBilling();toast('Cobrança preparada','Revise e envie a mensagem no WhatsApp.');}catch(e){tab.close();toast('Mensagem não preparada',e.message||String(e));}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.billPay)openBillingPayment(b.dataset.billPay);if(b.dataset.billContact)prepareBillContact(b.dataset.billContact);if(b.dataset.billHistory)showBillHistory(b.dataset.billHistory);if(b.dataset.billReceipt){const [bid,mid]=b.dataset.billReceipt.split('|'),bill=(DB.bills||[]).find(x=>x.id===bid),payment=bill?.payments?.find(p=>p.move_id===mid);if(bill&&payment)receiptPDF(bill,payment);}});
+el('btnBillingPayment').addEventListener('click',submitBillingPayment);
 function exportUpgradeCSV(filename,rows){const clean=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(clean).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.receive)preparePayment(b.dataset.receive);if(b.dataset.charge)chargeMemberWA(b.dataset.charge);if(b.dataset.history)memberHistory(b.dataset.history);if(b.dataset.planEdit!==undefined){const p=gymPlans[Number(b.dataset.planEdit)];el('planId').value=p.id;el('planName').value=p.name;el('planName').readOnly=true;el('planAmount').value=p.amount;el('planMonths').value=p.months;el('planActive').checked=p.active;}});
 el('planReset').onclick=()=>{el('planForm').reset();el('planId').value='';el('planName').readOnly=false;};
@@ -2821,6 +2858,8 @@ el('planForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin())return;const 
 ['chargeSearch','chargeRange'].forEach(id=>el(id).addEventListener('input',renderCharges));
 el('chargeCSV').onclick=()=>exportUpgradeCSV('cobrancas.csv',[['Aluno','Vencimento','Plano','Valor de referência','Telefone'],...chargeRows().map(m=>[m.name,m.due,m.plan,planFor(m)?.amount??'',m.phone])]);
 el('reportCSV').onclick=()=>{const from=el('rFrom').value,to=el('rTo').value,type=el('rType').value;if(from&&to&&from>to)return toast('Período inválido','A data inicial deve vir antes da final.');const rows=DB.moves.filter(m=>inRange(m.date,from,to)&&(type==='all'||m.type===type));exportUpgradeCSV('relatorio-financeiro.csv',[['Data','Tipo','Categoria','Aluno','Descrição','Valor','Método','Funcionário'],...rows.map(m=>[m.date,m.type==='income'?'Entrada':'Saída',m.cat,DB.members.find(a=>a.id===m.memberId)?.name||'',m.desc,m.amount,m.pay,m.staff])]);};
+function chargeMemberWA(memberId){const invoice=(DB.bills||[]).filter(x=>x.member_id===memberId&&Number(x.balance)>0).sort((a,b)=>a.due_date.localeCompare(b.due_date))[0];if(!invoice)return toast('Sem saldo em aberto','Não há cobrança cadastrada para este aluno.');prepareBillContact(invoice.id);}
+el('chargeCSV').onclick=()=>exportUpgradeCSV('cobrancas.csv',[['Aluno','Período inicial','Período final','Vencimento','Valor','Pago','Saldo','Situação'],...chargeRows().map(b=>[b.member_name,b.period_start,b.period_end,b.due_date,b.amount,b.paid,b.balance,b.status])]);
 
 (async function init(){
   if(!SUPABASE_URL.includes("http") || SUPABASE_ANON_KEY.includes("COLE_AQUI")) toast("Configuração", "Cole SUPABASE_URL e SUPABASE_ANON_KEY no código.");
